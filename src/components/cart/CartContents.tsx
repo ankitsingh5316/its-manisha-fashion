@@ -100,14 +100,13 @@ export function CartContents({ onNavigate, showPageLink = false }: { onNavigate?
           Payments are not taken on this website. Send the bag to the studio on WhatsApp to enquire.
           {brand.whatsappIsPlaceholder ? " The WhatsApp number is a placeholder in src/config/brand.ts." : ""}
         </p>
-        <a
-          href={whatsappHref(cartEnquiryMessage(lines, subtotal, shipping))}
-          target="_blank"
-          rel="noopener noreferrer"
+        <button
+          type="button"
+          onClick={() => window.open(whatsappHref(cartEnquiryMessage(lines, subtotal, shipping)), "_blank", "noopener,noreferrer")}
           className={buttonClass("primary", "mt-4 w-full")}
         >
           Enquire on WhatsApp
-        </a>
+        </button>
         {showPageLink ? (
           <Link href="/cart" onClick={onNavigate} className="mt-3 block text-center text-[11px] uppercase tracking-[0.16em] text-cocoa">
             View bag

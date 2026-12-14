@@ -9,7 +9,8 @@ export function whatsappHref(message?: string) {
 }
 
 function productLink(slug: string) {
-  return `${brand.siteUrl}/product/${slug}`;
+  const origin = typeof window !== "undefined" ? window.location.origin : brand.siteUrl;
+  return `${origin}/product/${slug}`;
 }
 
 export function productEnquiryMessage(input: {
