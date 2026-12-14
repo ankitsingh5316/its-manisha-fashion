@@ -47,7 +47,12 @@ export async function deliverToInbox(body: object, pageUrl: string) {
 
   const inbox = studioInbox();
   if (!inbox) {
-    return { ok: false as const, message: "The studio could not accept this message. Please call or WhatsApp the studio." };
+    return {
+      ok: false as const,
+      message: "The studio could not accept this message. Please call or WhatsApp the studio.",
+      reason: "missing-inbox",
+      detail: "",
+    };
   }
 
   const endpoint = `https://formsubmit.co/${encodeURIComponent(inbox)}`;
@@ -72,13 +77,27 @@ export async function deliverToInbox(body: object, pageUrl: string) {
         data.success === true ||
         data.success === "true";
       if (accepted) return { ok: true as const };
-      if (response.status < 500 && response.status !== 0) break;
+      console.error("Inbox delivery rejected", response.status);
+      if (response.status < 500 && response.status !== 0) {
+        const safe = activationMessage(message).replace(/[^\s<>"]+@[^\s<>"]+/g, "the studio");
+        const detail = response.text.replace(/[^\s<>"]+@[^\s<>"]+/g, "").replace(/\s+/g, " ").trim().slice(0, 180);
+        return { ok: false as const, message: safe, reason: `status-${response.status}`, detail };
+      }
     } catch (error) {
-      console.error("Inbox delivery failed", error);
+      const timedOut = error instanceof Error && /did not respond in time/i.test(error.message);
+      console.error("Inbox delivery failed", timedOut ? "timeout" : "network");
+      if (timedOut) {
+        return {
+          ok: false as const,
+          message: "The studio could not accept this message. Please call or WhatsApp the studio.",
+          reason: "timeout",
+          detail: "",
+        };
+      }
     }
   }
 
   if (/activation/i.test(message)) console.error("FormSubmit activation is still pending for the studio inbox.");
   const safe = activationMessage(message).replace(/[^\s<>"]+@[^\s<>"]+/g, "the studio");
-  return { ok: false as const, message: safe };
+  return { ok: false as const, message: safe, reason: "unavailable", detail: "" };
 }

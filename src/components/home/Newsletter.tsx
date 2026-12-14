@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { submitEnquiry } from "@/lib/submit-enquiry";
+import { brand } from "@/config/brand";
 import { buttonClass, fieldClass } from "@/lib/styles";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -10,27 +10,15 @@ export function Newsletter({ sent = false }: { sent?: boolean }) {
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(sent);
-  const [pending, setPending] = useState(false);
+  const inbox = process.env.NEXT_PUBLIC_STUDIO_INBOX?.trim();
 
-  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     const value = email.trim();
-    if (!emailPattern.test(value)) {
+    if (!emailPattern.test(value) || !inbox) {
+      event.preventDefault();
       setSuccess(false);
-      setError("Enter a valid email address.");
-      return;
+      setError(inbox ? "Enter a valid email address." : "Please call or WhatsApp the studio.");
     }
-    setPending(true);
-    setError("");
-    setSuccess(false);
-    const result = await submitEnquiry({ kind: "newsletter", email: value });
-    setPending(false);
-    if (!result.ok) {
-      setError(result.message);
-      return;
-    }
-    setSuccess(true);
-    setEmail("");
   }
 
   return (
@@ -39,7 +27,18 @@ export function Newsletter({ sent = false }: { sent?: boolean }) {
         <p className="text-[11px] uppercase tracking-[0.22em] text-cocoa min-[390px]:tracking-[0.28em]">The letter</p>
         <h2 className="mt-3 font-serif text-[clamp(1.85rem,8vw,3rem)] text-espresso md:text-5xl">Notes from the studio</h2>
         <p className="mt-4 text-sm leading-relaxed text-cocoa">Leave your email and the studio will receive it.</p>
-        <form onSubmit={onSubmit} noValidate className="mt-8 flex flex-col gap-3 sm:flex-row">
+        <form
+          action={inbox ? `https://formsubmit.co/${encodeURIComponent(inbox)}` : undefined}
+          method="POST"
+          onSubmit={onSubmit}
+          noValidate
+          className="relative mt-8 flex flex-col gap-3 sm:flex-row"
+        >
+          <input type="hidden" name="_subject" value="Newsletter signup" />
+          <input type="hidden" name="_template" value="table" />
+          <input type="hidden" name="_captcha" value="false" />
+          <input type="hidden" name="_next" value={`${brand.siteUrl}/?newsletter=1`} />
+          <input type="text" name="_honey" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute h-px w-px overflow-hidden opacity-0" />
           <label htmlFor="newsletter-email" className="sr-only">
             Email address
           </label>
@@ -56,8 +55,8 @@ export function Newsletter({ sent = false }: { sent?: boolean }) {
             aria-describedby={error ? "newsletter-error" : success ? "newsletter-success" : undefined}
             className={`${fieldClass} bg-ivory sm:flex-1`}
           />
-          <button type="submit" className={buttonClass("primary", "w-full sm:w-auto")} disabled={pending}>
-            {pending ? "Sending" : "Subscribe"}
+          <button type="submit" className={buttonClass("primary", "w-full sm:w-auto")}>
+            Subscribe
           </button>
         </form>
         {error ? (
