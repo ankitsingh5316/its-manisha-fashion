@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  --color-ivory: #f6f1ea;
+  --color-cream: #fbf8f4;
+  --color-beige: #e7ddd2;
+  --color-champagne: #d4c4a8;
+  --color-blush: #ead9d3;
+  --color-ink: #2a211c;
+  --color-espresso: #1c1410;
+  --color-cocoa: #5c4a3f;
+  --color-muted: #7a6a60;
+  --color-line: #e4d9cc;
+  --color-sale: #8c3a3a;
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: light;
+  overflow-x: clip;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+::selection {
+  background: #e7ddd2;
+  color: #1c1410;
+}
+
+:focus-visible {
+  outline: 1px solid #1c1410;
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 70;
+  background: #fbf8f4;
+  padding: 0.5rem 1rem;
+}
+
+.skip-link:focus {
+  top: max(1rem, env(safe-area-inset-top));
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+summary {
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+.footer-surface :focus-visible {
+  outline-color: #d4c4a8;
+}
+
+.footer-acc summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .footer-acc::details-content {
+    display: block !important;
+    content-visibility: visible !important;
+  }
+
+  .footer-acc > :not(summary) {
+    display: block !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
